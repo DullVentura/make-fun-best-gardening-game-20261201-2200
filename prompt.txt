@@ -1,10 +1,27 @@
-KEBUN PELANGI — A Four-Season Garden
+KEBUN PELANGI — A Four-Season Garden — v2 (iteration, resubmit loop)
 Best Gardening Game bounty (best-gardening-game-20261201-2200), built in this session.
+v1 (submission 01a2378a-c9b1-7281-a66b-d315c3ae174b) is the baseline; v2 must
+beat it on the judge's own criteria, measured locally, before it is submitted.
+
+What v2 changes, and why (judge brief, in order):
+(1) Complete gardening game in the screenshots — the cover now plants all 24
+plots (v1 left one empty), 6 ripe crops (v1 had 2), and the rainbow stripe +
+mini rainbow arc finally put the "Pelangi" (rainbow) in KEBUN PELANGI.
+Plants are drawn ~24% bigger (scale 0.42 -> 0.52) so beds read lusher.
+(2) Depth — v1 left every plot's `fertilized` flag dead (set nowhere, read
+only as a 1.25x multiplier). v2 wires it up: new Compost tool (key 6, 3 coins,
+new file game/src/feed.js) feeds one plot to grow 2x overnight — a real
+spend-now-vs-save choice beside the season-reward choice.
+(3) Feel — compost answers at once (gold sparkles on the fed plot, "fed 2x"
+in the hover tooltip, gardener says "compost in hand").
+(4) Look — rainbow palette in the top bar, bigger recognisable plants,
+beds still the hero; same one-job-per-file structure, plus feed.js.
+(5) Structure — feed.js is one more file with one clear job, named for it.
 
 The game: a complete 2D gardening game on one canvas (1280x720). Four beds x six
 plots. Eight crops on different schedules (1-5 days), each with a favoured season
 that grows it 1.5x. Water and soil moisture carry between days; dry soil stalls
-growth and withers crops. Hoe / plant / water / harvest / shovel tools, a seed bag
+growth and withers crops. Hoe / plant / water / harvest / shovel / compost tools, a seed bag
 with a shop, a harvest basket with a market, three market orders, and a 28-day
 season calendar (Spring/Summer/Autumn/Winter) on screen. Win by earning 300 coins
 before Day 28 ends. Sounds are synthesised WebAudio; no assets, no network.
