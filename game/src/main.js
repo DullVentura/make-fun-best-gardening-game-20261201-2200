@@ -64,6 +64,7 @@ function useToolOnPlot(i) {
   say(msg);
   if (msg.includes('planted')) sfx.plant();
   else if (msg.includes('Splish')) sfx.water();
+  else if (msg.includes('Compost')) sfx.plant();
   else if (msg.includes('Harvested')) sfx.harvest();
   else if (msg.includes('tilled')) sfx.till();
   else if (msg.includes('cleared')) sfx.till();
