@@ -6,6 +6,7 @@ import {
   WATER_DRAIN_PER_DAY, WATER_PER_POUR, WITHER_DRY_DAYS, YEAR_DAYS,
 } from './config.js';
 import { BED_COUNT, PLOTS_PER_BED, seasonOf, makeOrders } from './state.js';
+import { feedPlot, feedMultiplier } from './feed.js';
 import { intIn, pick } from './random.js';
 
 // ---- layout (canvas 1280x720) ----
@@ -136,6 +137,7 @@ export function applyTool(state, i) {
     case 'water': return waterPlot(state, i);
     case 'harvest': return harvestPlot(state, i);
     case 'shovel': return clearPlot(state, i);
+    case 'feed': return feedPlot(state, i);
     default: return '';
   }
 }
@@ -183,7 +185,7 @@ export function endDay(state) {
     const crop = CROP_BY_ID[p.crop];
     if (rainy) p.water = Math.min(100, p.water + RAIN_REFILL);
     if (p.water >= GROWTH_NEEDS_WATER) {
-      p.growth = Math.min(1, p.growth + (1 / crop.days) * seasonFactor(state, crop) * (p.fertilized ? 1.25 : 1));
+      p.growth = Math.min(1, p.growth + (1 / crop.days) * seasonFactor(state, crop) * (p.fertilized ? feedMultiplier() : 1));
       p.dryDays = 0;
     } else {
       p.dryDays += 1;
