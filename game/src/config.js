@@ -35,7 +35,11 @@ export const TOOLS = [
   { id: 'water',   name: 'Watering can', key: '3', hint: 'Water +40' },
   { id: 'harvest', name: 'Harvest',  key: '4', hint: 'Pick' },
   { id: 'shovel',  name: 'Shovel',   key: '5', hint: 'Clear' },
+  { id: 'feed',    name: 'Compost',  key: '6', hint: 'Feed 2x' },
 ];
+
+export const FEED_COST = 3; // coins per plot: compost doubles tomorrow's growth
+export const FEED_GROWTH_MULT = 2; // fed plots grow this much faster overnight
 
 export const WATER_PER_POUR = 40;
 export const WATER_DRAIN_PER_DAY = 25;
