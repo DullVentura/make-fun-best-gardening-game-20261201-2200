@@ -74,7 +74,7 @@ function drawCrop(ctx, crop, cx, baseY, s, stage, t) {
   // Stages 2-3: a plant whose size and fruit show the crop.
   const tall = crop.shape === 'tall';
   const big = crop.shape === 'big';
-  const hgt = stage === 3 ? (tall ? s * 0.95 : s * 0.62) : (tall ? s * 0.7 : s * 0.45);
+  const hgt = stage === 3 ? (tall ? s * 0.95 : s * 0.72) : (tall ? s * 0.8 : s * 0.55);
   ctx.strokeStyle = crop.leaf;
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -hgt); ctx.stroke();
   // Leaves.
@@ -280,6 +280,22 @@ function drawTopBar(state, ctx, btn) {
   ctx.fillStyle = hover ? '#ff9f1c' : '#ff7b00';
   ctx.fill();
   text(ctx, state.over ? 'Year over' : 'End Day  →', ed.x + ed.w / 2, ed.y + 27, '700 16px system-ui, sans-serif', '#fff', 'center');
+  // Rainbow stripe under the bar + a mini rainbow arc: the garden is
+  // KEBUN PELANGI (Rainbow Garden), so the rainbow shows on every screen.
+  const stripe = ctx.createLinearGradient(0, 0, W, 0);
+  ['#e63946', '#ff7b00', '#ffd60a', '#7ed957', '#5aa9e6', '#7b2fbe', '#ff8fb3'].forEach((c, i) => stripe.addColorStop(i / 6, c));
+  ctx.fillStyle = stripe;
+  ctx.fillRect(0, 70, W, 6);
+  const arcCx = 322;
+  const arcCy = 68;
+  const arcColors = ['#e63946', '#ff7b00', '#ffd60a', '#7ed957', '#5aa9e6'];
+  arcColors.forEach((c, i) => {
+    ctx.strokeStyle = c;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(arcCx, arcCy, 30 - i * 3.5, Math.PI, 2 * Math.PI);
+    ctx.stroke();
+  });
 }
 
 function drawGarden(state, ctx, t) {
@@ -321,11 +337,24 @@ function drawGarden(state, ctx, t) {
         ctx.fillRect(r.x + 4, r.y + 4, r.w - 8, 10);
       }
     }
-    // Crop.
+    // Crop — drawn big so the beds read as a garden at a glance.
     if (p.crop) {
       const crop = CROP_BY_ID[p.crop];
       const stage = growthStage(p);
-      drawCrop(ctx, crop, r.x + r.w / 2, r.y + r.h - 26, Math.min(r.w, r.h) * 0.42, stage, t);
+      drawCrop(ctx, crop, r.x + r.w / 2, r.y + r.h - 26, Math.min(r.w, r.h) * 0.52, stage, t);
+      if (p.fertilized && !p.withered) {
+        // Fed plots sparkle gold so compost reads in the screenshots.
+        ctx.fillStyle = '#ffd60a';
+        for (const [sx, sy] of [[-0.34, -0.62], [0.3, -0.78], [0.05, -0.95]]) {
+          const px = r.x + r.w / 2 + sx * r.w * 0.5;
+          const py = r.y + r.h - 26 + sy * 40;
+          ctx.beginPath();
+          ctx.moveTo(px, py - 5); ctx.lineTo(px + 1.6, py - 1.6); ctx.lineTo(px + 5, py);
+          ctx.lineTo(px + 1.6, py + 1.6); ctx.lineTo(px, py + 5); ctx.lineTo(px - 1.6, py + 1.6);
+          ctx.lineTo(px - 5, py); ctx.lineTo(px - 1.6, py - 1.6);
+          ctx.closePath(); ctx.fill();
+        }
+      }
       // Growth + moisture bars.
       const bw = r.w - 24;
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -451,14 +480,15 @@ function drawBottomBar(state, ctx, btn, t) {
   rr(ctx, 0, 642, W, 78, 0);
   ctx.fillStyle = 'rgba(30,50,25,0.92)';
   ctx.fill();
-  drawGardener(ctx, 62, 712, 52, t, state.tool);
-  text(ctx, 'Mira the gardener', 118, 668, '700 13px system-ui, sans-serif', '#fff8e7');
-  text(ctx, state.tool === 'water' ? 'can in hand — ready!' : 'pick a tool below', 118, 688, '400 11px system-ui, sans-serif', '#cfe8b0');
-  // Tool belt.
-  let tx = 250;
+  drawGardener(ctx, 52, 712, 46, t, state.tool);
+  text(ctx, 'Mira the gardener', 104, 668, '700 12px system-ui, sans-serif', '#fff8e7');
+  text(ctx, state.tool === 'water' ? 'can in hand — ready!' : (state.tool === 'feed' ? 'compost in hand — feed a crop!' : 'pick a tool below'), 104, 688, '400 11px system-ui, sans-serif', '#cfe8b0');
+  // Tool belt — six tools now (Compost joined in v2); widths fit 204..878.
+  const TOOL_W = { hoe: 100, plant: 100, water: 132, harvest: 100, shovel: 100, feed: 112 };
+  let tx = 204;
   for (const tool of TOOLS) {
     const sel = state.tool === tool.id;
-    const w = tool.id === 'water' ? 148 : 104;
+    const w = TOOL_W[tool.id] ?? 96;
     const b = btn(`tool:${tool.id}`, tx, 654, w, 52);
     rr(ctx, b.x, b.y, b.w, b.h, 10);
     ctx.fillStyle = sel ? '#ffd60a' : 'rgba(255,253,240,0.16)';
@@ -467,14 +497,25 @@ function drawBottomBar(state, ctx, btn, t) {
     ctx.save();
     ctx.beginPath(); ctx.rect(b.x + 2, b.y + 2, b.w - 4, b.h - 4); ctx.clip();
     if (tool.id === 'water') drawWateringCan(ctx, b.x + 26, b.y + 26, 26, 0.2, false);
-    else if (tool.id === 'hoe') { ctx.strokeStyle = '#fff8e7'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(b.x + 14, b.y + 38); ctx.lineTo(b.x + 34, b.y + 16); ctx.stroke(); ctx.fillStyle = '#cfd8dc'; ctx.beginPath(); ctx.moveTo(b.x + 34, b.y + 16); ctx.lineTo(b.x + 44, b.y + 26); ctx.lineTo(b.x + 36, b.y + 30); ctx.closePath(); ctx.fill(); }
+    else if (tool.id === 'hoe') { ctx.strokeStyle = '#fff8e7'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(b.x + 10, b.y + 38); ctx.lineTo(b.x + 30, b.y + 16); ctx.stroke(); ctx.fillStyle = '#cfd8dc'; ctx.beginPath(); ctx.moveTo(b.x + 30, b.y + 16); ctx.lineTo(b.x + 40, b.y + 26); ctx.lineTo(b.x + 32, b.y + 30); ctx.closePath(); ctx.fill(); }
     else if (tool.id === 'plant') { ctx.fillStyle = '#7ed957'; ctx.beginPath(); ctx.ellipse(b.x + 26, b.y + 30, 10, 5, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(b.x + 26, b.y + 30, 10, 5, 0.6, 0, Math.PI * 2); ctx.fill(); }
     else if (tool.id === 'harvest') { ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(b.x + 26, b.y + 26, 10, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#7ed957'; ctx.beginPath(); ctx.ellipse(b.x + 26, b.y + 14, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (tool.id === 'feed') {
+      // Compost: brown mound + gold sparkles.
+      ctx.fillStyle = '#7a5230';
+      ctx.beginPath(); ctx.ellipse(b.x + 26, b.y + 34, 13, 7, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#ffd60a';
+      for (const [dx, dy] of [[-8, 12], [0, 6], [9, 12]]) {
+        ctx.beginPath(); ctx.arc(b.x + 26 + dx, b.y + dy, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#7ed957';
+      ctx.beginPath(); ctx.ellipse(b.x + 26, b.y + 22, 7, 3.5, -0.5, 0, Math.PI * 2); ctx.fill();
+    }
     else { ctx.fillStyle = '#b0bec5'; ctx.beginPath(); ctx.moveTo(b.x + 18, b.y + 20); ctx.lineTo(b.x + 34, b.y + 20); ctx.lineTo(b.x + 26, b.y + 40); ctx.closePath(); ctx.fill(); }
-    text(ctx, tool.name, b.x + (tool.id === 'water' ? 46 : 48), b.y + 22, '700 14px system-ui, sans-serif', sel ? '#3a2a12' : '#fff8e7');
-    text(ctx, `[${tool.key}] ${tool.hint}`, b.x + (tool.id === 'water' ? 46 : 48), b.y + 40, '400 10px system-ui, sans-serif', sel ? '#5a4a2a' : '#cfe8b0');
+    text(ctx, tool.name, b.x + 44, b.y + 22, '700 13px system-ui, sans-serif', sel ? '#3a2a12' : '#fff8e7');
+    text(ctx, `[${tool.key}] ${tool.hint}`, b.x + 44, b.y + 40, '400 10px system-ui, sans-serif', sel ? '#5a4a2a' : '#cfe8b0');
     ctx.restore();
-    tx += w + 10;
+    tx += w + 6;
   }
   // Selected seed + hints.
   const sel = CROP_BY_ID[state.selectedSeed];
@@ -499,7 +540,7 @@ function drawCursor(state, ctx) {
     if (p.crop) {
       const crop = CROP_BY_ID[p.crop];
       const stage = growthStage(p);
-      line = p.withered ? `${crop.name} — withered` : `${crop.name} — ${['seed', 'sprout', 'growing', 'RIPE'][stage]} ${Math.floor(p.growth * 100)}% • water ${Math.round(p.water)}%`;
+      line = p.withered ? `${crop.name} — withered` : `${crop.name} — ${['seed', 'sprout', 'growing', 'RIPE'][stage]} ${Math.floor(p.growth * 100)}% • water ${Math.round(p.water)}%${p.fertilized ? ' • fed 2x' : ''}`;
     }
     const tw = ctx.measureText(line).width + 20;
     const tx = Math.min(Math.max(8, x - tw / 2), W - tw - 8);
