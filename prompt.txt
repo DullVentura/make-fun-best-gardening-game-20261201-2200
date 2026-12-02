@@ -1,0 +1,17 @@
+KEBUN PELANGI — A Four-Season Garden
+Best Gardening Game bounty (best-gardening-game-20261201-2200), built in this session.
+
+The game: a complete 2D gardening game on one canvas (1280x720). Four beds x six
+plots. Eight crops on different schedules (1-5 days), each with a favoured season
+that grows it 1.5x. Water and soil moisture carry between days; dry soil stalls
+growth and withers crops. Hoe / plant / water / harvest / shovel tools, a seed bag
+with a shop, a harvest basket with a market, three market orders, and a 28-day
+season calendar (Spring/Summer/Autumn/Winter) on screen. Win by earning 300 coins
+before Day 28 ends. Sounds are synthesised WebAudio; no assets, no network.
+
+Judge brief, in order: (1) complete gardening game in the screenshots — beds with
+crops at several stages, watering can in hand, seed + harvest inventory, season
+calendar; (2) depth — different crop schedules, water/soil carrying between days,
+plant-now vs season-reward choice; (3) feel — instant answers, clean day turnover,
+visible growth; (4) look — own palette, recognisable plants, beds as hero;
+(5) structure — source split into one-job files named for what they do.
